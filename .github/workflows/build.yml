@@ -1,4 +1,4 @@
-name: Build Safari Extension (Free)
+name: Build iOS app (unsigned IPA)
 
 on:
   push:
@@ -10,48 +10,38 @@ jobs:
     runs-on: macos-latest
 
     steps:
-    - name: Checkout
-      uses: actions/checkout@v4
+    - uses: actions/checkout@v4
 
-    - name: Validate Files
+    - name: Validate manifest
+      run: python3 -m json.tool TabSessionSaverExtension/manifest.json > /dev/null
+
+    - name: Install XcodeGen
+      run: brew install xcodegen
+
+    - name: Generate Xcode project
+      run: xcodegen generate
+
+    - name: Build (unsigned)
       run: |
-        python3 -m json.tool TabSessionSaverExtension/manifest.json
-        echo "✓ All files validated"
+        xcodebuild \
+          -project TabSessionSaver.xcodeproj \
+          -scheme TabSessionSaver \
+          -configuration Release \
+          -sdk iphoneos \
+          -destination 'generic/platform=iOS' \
+          -derivedDataPath build \
+          CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+          build
 
-    - name: Create IPA Package
+    - name: Package IPA
       run: |
-        mkdir -p build/Payload/TabSessionSaver.app
-        cp -r TabSessionSaverExtension/* build/Payload/TabSessionSaver.app/ || true
+        mkdir -p Payload
+        cp -R build/Build/Products/Release-iphoneos/TabSessionSaver.app Payload/
+        zip -qr TabSessionSaver.ipa Payload
+        unzip -l TabSessionSaver.ipa | grep -E "appex|manifest.json|popup.js" || true
 
-        cat > build/Payload/TabSessionSaver.app/Info.plist << 'EOF'
-        <?xml version="1.0" encoding="UTF-8"?>
-        <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-        <plist version="1.0">
-        <dict>
-          <key>CFBundleIdentifier</key>
-          <string>com.personal.tabsessionsaver</string>
-          <key>CFBundleVersion</key>
-          <string>1.0.0</string>
-          <key>CFBundleShortVersionString</key>
-          <string>1.0.0</string>
-          <key>CFBundleName</key>
-          <string>Tab Session Saver</string>
-          <key>LSRequiresIPhoneOS</key>
-          <true/>
-          <key>MinimumOSVersion</key>
-          <string>15.0</string>
-        </dict>
-        </plist>
-        EOF
-
-        cd build
-        zip -r TabSessionSaver.ipa Payload/
-        cd ..
-        ls -lh build/TabSessionSaver.ipa
-
-    - name: Upload IPA
-      uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v4
       with:
-        name: TabSessionSaver.ipa
-        path: build/TabSessionSaver.ipa
-        retention-days: 7
+        name: TabSessionSaver-ipa
+        path: TabSessionSaver.ipa
+        retention-days: 14

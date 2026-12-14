@@ -1,0 +1,44 @@
+name: TabSessionSaver
+options:
+  deploymentTarget:
+    iOS: "15.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  TabSessionSaver:
+    type: application
+    platform: iOS
+    sources:
+      - App
+    dependencies:
+      - target: TabSessionSaverExtension
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Tab Session Saver
+        UILaunchScreen: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.personal.tabsessionsaver
+        TARGETED_DEVICE_FAMILY: "1,2"
+  TabSessionSaverExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Extension
+      - path: TabSessionSaverExtension
+        buildPhase: resources
+    info:
+      path: Extension/Info.plist
+      properties:
+        CFBundleDisplayName: Tab Session Saver
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.web-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SafariWebExtensionHandler
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.personal.tabsessionsaver.extension
+        TARGETED_DEVICE_FAMILY: "1,2"

@@ -2,34 +2,18 @@
   "manifest_version": 3,
   "name": "Tab Session Saver",
   "version": "1.0.0",
-  "description": "iPhone Safari のタブセッションを保存・復元",
-  "author": "Your Name",
+  "description": "Safari のタブセッションを保存・復元",
 
-  "permissions": [
-    "storage",
-    "tabs",
-    "scripting"
-  ],
+  "permissions": ["storage", "tabs"],
+  "host_permissions": ["<all_urls>"],
 
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Tab Session Saver"
+    "default_title": "Tab Session Saver",
+    "default_icon": { "128": "icon.png" }
   },
-
-  "background": {
-    "scripts": ["background.js"],
-    "persistent": true
-  },
-
-  "content_scripts": [
-    {
-      "matches": ["<all_urls>"],
-      "js": ["content.js"],
-      "run_at": "document_start"
-    }
-  ],
 
   "icons": {
-    "120": "Resources/Icon-120.png"
+    "128": "icon.png"
   }
 }

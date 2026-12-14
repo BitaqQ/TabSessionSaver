@@ -1,81 +1,79 @@
-document.getElementById('saveBtn').addEventListener('click', saveSession);
-document.getElementById('restoreBtn').addEventListener('click', restoreSession);
-document.getElementById('deleteBtn').addEventListener('click', deleteSession);
+const $ = (id) => document.getElementById(id);
 
-function saveSession() {
-  browser.tabs.query({}, (tabs) => {
-    const sessionData = {
-      tabs: tabs.map(tab => ({
-        url: tab.url,
-        title: tab.title,
-        favIconUrl: tab.favIconUrl || ''
-      })),
+$('saveBtn').addEventListener('click', saveSession);
+$('restoreBtn').addEventListener('click', restoreSession);
+$('deleteBtn').addEventListener('click', deleteSession);
+document.addEventListener('DOMContentLoaded', updateSessionInfo);
+
+async function saveSession() {
+  try {
+    const tabs = await browser.tabs.query({});
+    const usable = tabs.filter((t) => t.url);
+    const session = {
+      tabs: usable.map((t) => ({ url: t.url, title: t.title || '' })),
       savedAt: new Date().toLocaleString('ja-JP'),
-      tabCount: tabs.length
+      tabCount: usable.length
     };
-    browser.storage.local.set({ 'tab_session': sessionData }, () => {
-      showStatus('✓ セッション保存完了！');
-      updateSessionInfo();
-    });
-  });
+    await browser.storage.local.set({ tab_session: session });
+    showStatus(`✓ ${usable.length} 個のタブを保存しました`);
+  } catch (e) {
+    showStatus('⚠ 保存に失敗: ' + e.message);
+  }
 }
 
-function restoreSession() {
-  browser.storage.local.get(['tab_session'], (result) => {
-    if (result.tab_session && result.tab_session.tabs.length > 0) {
-      result.tab_session.tabs.forEach(tabData => {
-        browser.tabs.create({ url: tabData.url });
-      });
-      showStatus(`✓ ${result.tab_session.tabCount} 個のタブを復元中...`);
-    } else {
+async function restoreSession() {
+  try {
+    const { tab_session } = await browser.storage.local.get('tab_session');
+    if (!tab_session || !tab_session.tabs.length) {
       showStatus('⚠ 保存されたセッションがありません');
+      return;
     }
-  });
+    for (const t of tab_session.tabs) {
+      await browser.tabs.create({ url: t.url, active: false });
+    }
+    showStatus(`✓ ${tab_session.tabs.length} 個のタブを復元しました`);
+  } catch (e) {
+    showStatus('⚠ 復元に失敗: ' + e.message);
+  }
 }
 
-function deleteSession() {
-  if (!confirm('本当に削除しますか？')) return;
-  browser.storage.local.remove(['tab_session'], () => {
-    showStatus('✓ セッション削除完了');
-    updateSessionInfo();
-  });
+async function deleteSession() {
+  try {
+    await browser.storage.local.remove('tab_session');
+    showStatus('✓ セッションを削除しました');
+  } catch (e) {
+    showStatus('⚠ 削除に失敗: ' + e.message);
+  }
 }
 
 function showStatus(message) {
-  document.getElementById('status').textContent = message;
-  setTimeout(() => { updateSessionInfo(); }, 2000);
+  $('status').textContent = message;
+  updateSessionInfo(false);
 }
 
-function updateSessionInfo() {
-  browser.tabs.query({}, (tabs) => {
-    document.getElementById('tabCount').textContent = tabs.length;
-  });
+async function updateSessionInfo(resetStatus = true) {
+  try {
+    const tabs = await browser.tabs.query({});
+    $('tabCount').textContent = tabs.length;
+    const { tab_session } = await browser.storage.local.get('tab_session');
+    const list = $('sessionList');
+    list.textContent = '';
 
-  browser.storage.local.get(['tab_session'], (result) => {
-    const sessionList = document.getElementById('sessionList');
-    const savedTimeEl = document.getElementById('savedTime');
-    sessionList.innerHTML = '';
-
-    if (result.tab_session && result.tab_session.tabs) {
-      const session = result.tab_session;
-      savedTimeEl.textContent = `保存: ${session.savedAt}`;
-      savedTimeEl.style.color = '#999';
-
-      session.tabs.forEach((tab) => {
+    if (tab_session && tab_session.tabs) {
+      $('savedTime').textContent = `保存: ${tab_session.savedAt}`;
+      for (const t of tab_session.tabs) {
         const item = document.createElement('div');
         item.className = 'session-item';
-        item.title = tab.url;
-        item.textContent = `${tab.title || '(無題)'}`.substring(0, 40);
-        sessionList.appendChild(item);
-      });
-
-      document.getElementById('status').textContent =
-        `${session.tabs.length} 個のタブが保存されています`;
+        item.title = t.url;
+        item.textContent = (t.title || t.url).substring(0, 40);
+        list.appendChild(item);
+      }
+      if (resetStatus) $('status').textContent = `${tab_session.tabs.length} 個のタブが保存されています`;
     } else {
-      document.getElementById('status').textContent = 'セッションなし';
-      savedTimeEl.textContent = '';
+      $('savedTime').textContent = '';
+      if (resetStatus) $('status').textContent = 'セッションなし';
     }
-  });
+  } catch (e) {
+    $('status').textContent = '⚠ ' + e.message;
+  }
 }
-
-document.addEventListener('DOMContentLoaded', updateSessionInfo);
