@@ -1,6 +1,13 @@
 $('saveBtn').addEventListener('click', saveCurrent);
-$('manageBtn').addEventListener('click', () => {
-  browser.tabs.create({ url: browser.runtime.getURL('manage.html') });
+// ファイル選択が必要な取り込み用ページ。今のタブの右隣に開く（一番下に行かないように）
+$('manageBtn').addEventListener('click', async () => {
+  const url = browser.runtime.getURL('manage.html');
+  try {
+    const [cur] = await browser.tabs.query({ active: true, currentWindow: true });
+    await browser.tabs.create(cur ? { url, index: cur.index + 1 } : { url });
+  } catch (e) {
+    await browser.tabs.create({ url });
+  }
 });
 document.addEventListener('DOMContentLoaded', render);
 

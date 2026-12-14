@@ -13,9 +13,10 @@
 
   <h2>エクスポート</h2>
   <div class="stack">
-    <button id="exportCsv">⬇️ CSV でダウンロード</button>
-    <button id="exportJson" class="gray">⬇️ JSON でダウンロード</button>
+    <button id="exportCsv">⬆️ CSV を共有 / ファイルに保存</button>
+    <button id="exportJson" class="gray">⬆️ JSON を共有 / ファイルに保存</button>
     <button id="copyCsv" class="gray">📋 CSV をコピー</button>
+    <textarea id="outArea" hidden readonly></textarea>
     <div class="note">CSV の列: session, saved_at, title, url（1行が1タブ）</div>
   </div>
 
@@ -28,6 +29,7 @@
   </div>
 
   <script src="common.js"></script>
+  <script src="io.js"></script>
   <script src="manage.js"></script>
 </body>
 </html>

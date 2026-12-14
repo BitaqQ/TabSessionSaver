@@ -19,11 +19,21 @@
   <h2>保存済みセッション</h2>
   <div class="stack" id="sessionList"></div>
 
-  <div class="stack" style="margin-top:14px">
-    <button class="gray" id="manageBtn">📂 インポート / エクスポート</button>
-  </div>
+  <details class="card" style="margin-top:14px">
+    <summary>📂 インポート / エクスポート</summary>
+    <div class="stack" style="margin-top:10px">
+      <button id="exportCsv">⬆️ CSV を共有 / ファイルに保存</button>
+      <button id="exportJson" class="gray">⬆️ JSON を共有 / ファイルに保存</button>
+      <button id="copyCsv" class="gray">📋 CSV をコピー</button>
+      <textarea id="outArea" hidden readonly></textarea>
+      <textarea id="pasteArea" placeholder="CSV / JSON / URL一覧をここに貼り付け"></textarea>
+      <button id="importPaste" class="green">⬇️ 貼り付けた内容を取り込む</button>
+      <button id="manageBtn" class="gray small">📄 ファイルを選んで取り込む（別タブ）</button>
+    </div>
+  </details>
 
   <script src="common.js"></script>
+  <script src="io.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
