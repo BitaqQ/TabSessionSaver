@@ -1,0 +1,16 @@
+build/
+*.pbxproj
+*.xcarchive
+*.ipa
+DerivedData/
+.DS_Store
+artifacts/
+node_modules/
+package-lock.json
+.vscode/
+.idea/
+.env
+secrets/
+*.p12
+*.mobileprovision
+*.log

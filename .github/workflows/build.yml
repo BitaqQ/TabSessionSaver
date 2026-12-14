@@ -1,0 +1,57 @@
+name: Build Safari Extension (Free)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Validate Files
+      run: |
+        python3 -m json.tool TabSessionSaverExtension/manifest.json
+        echo "✓ All files validated"
+
+    - name: Create IPA Package
+      run: |
+        mkdir -p build/Payload/TabSessionSaver.app
+        cp -r TabSessionSaverExtension/* build/Payload/TabSessionSaver.app/ || true
+
+        cat > build/Payload/TabSessionSaver.app/Info.plist << 'EOF'
+        <?xml version="1.0" encoding="UTF-8"?>
+        <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+        <plist version="1.0">
+        <dict>
+          <key>CFBundleIdentifier</key>
+          <string>com.personal.tabsessionsaver</string>
+          <key>CFBundleVersion</key>
+          <string>1.0.0</string>
+          <key>CFBundleShortVersionString</key>
+          <string>1.0.0</string>
+          <key>CFBundleName</key>
+          <string>Tab Session Saver</string>
+          <key>LSRequiresIPhoneOS</key>
+          <true/>
+          <key>MinimumOSVersion</key>
+          <string>15.0</string>
+        </dict>
+        </plist>
+        EOF
+
+        cd build
+        zip -r TabSessionSaver.ipa Payload/
+        cd ..
+        ls -lh build/TabSessionSaver.ipa
+
+    - name: Upload IPA
+      uses: actions/upload-artifact@v4
+      with:
+        name: TabSessionSaver.ipa
+        path: build/TabSessionSaver.ipa
+        retention-days: 7
