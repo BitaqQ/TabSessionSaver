@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tab Session Saver - インポート / エクスポート</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="wide">
+  <h1>📂 インポート / エクスポート</h1>
+  <div class="status" id="status"></div>
+  <div class="note" id="summary"></div>
+
+  <h2>エクスポート</h2>
+  <div class="stack">
+    <button id="exportCsv">⬇️ CSV でダウンロード</button>
+    <button id="exportJson" class="gray">⬇️ JSON でダウンロード</button>
+    <button id="copyCsv" class="gray">📋 CSV をコピー</button>
+    <div class="note">CSV の列: session, saved_at, title, url（1行が1タブ）</div>
+  </div>
+
+  <h2>インポート</h2>
+  <div class="stack">
+    <input type="file" id="fileInput" accept=".csv,.json,.txt,text/csv,application/json,text/plain">
+    <textarea id="pasteArea" placeholder="ファイルが選べない場合は CSV / JSON / URL 一覧をここに貼り付け"></textarea>
+    <button id="importPaste" class="green">⬆️ 貼り付けた内容を取り込む</button>
+    <div class="note">URL だけを1行ずつ並べたテキストも取り込めます。同名のセッションは (2) を付けて追加します。http / https のURLのみ有効です。</div>
+  </div>
+
+  <script src="common.js"></script>
+  <script src="manage.js"></script>
+</body>
+</html>
