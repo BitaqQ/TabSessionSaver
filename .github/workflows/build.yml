@@ -18,6 +18,13 @@ jobs:
     - name: Install XcodeGen
       run: brew install xcodegen
 
+    - name: Build icons from Icon/icon.png
+      run: |
+        test -f Icon/icon.png
+        sips -g pixelWidth -g pixelHeight Icon/icon.png
+        sips -z 1024 1024 Icon/icon.png --out App/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+        sips -z 128 128 Icon/icon.png --out TabSessionSaverExtension/icon.png
+
     - name: Generate Xcode project
       run: xcodegen generate
 
