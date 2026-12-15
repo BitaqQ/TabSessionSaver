@@ -18,11 +18,11 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: Tab Session Saver
+        CFBundleDisplayName: BSTSタブ保存
         UILaunchScreen: {}
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.personal.tabsessionsaver
+        PRODUCT_BUNDLE_IDENTIFIER: com.personal.bsts
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
   TabSessionSaverExtension:
@@ -35,11 +35,11 @@ targets:
     info:
       path: Extension/Info.plist
       properties:
-        CFBundleDisplayName: Tab Session Saver
+        CFBundleDisplayName: BSTSタブ保存
         NSExtension:
           NSExtensionPointIdentifier: com.apple.Safari.web-extension
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SafariWebExtensionHandler
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.personal.tabsessionsaver.extension
+        PRODUCT_BUNDLE_IDENTIFIER: com.personal.bsts.extension
         TARGETED_DEVICE_FAMILY: "1,2"

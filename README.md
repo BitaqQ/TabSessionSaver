@@ -1,4 +1,4 @@
-# Tab Session Saver
+# BSTSタブ保存
 
 Safari tab session save/restore extension for iPhone (personal use).
 
