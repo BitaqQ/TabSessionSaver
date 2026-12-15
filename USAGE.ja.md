@@ -18,23 +18,39 @@ Safariのタブを数百単位で使っていると突然消えるなどの不�
 - iOS 15 以上の iPhone
 - Windows または Mac の PC（USB ケーブルでつなぐ）
 - 無料の Apple ID
-- [iMazing](https://imazing.com/) など、.ipa を署名して iPhone に入れられるツール
+- AltStore（方法A）または Sideloadly（方法B）。無料の Apple ID で署名できます
 - この GitHub リポジトリへのアクセス権（ビルド成果物の入手に使います）
 
-## 1. アプリ（.ipa）を入手する
+## 方法A: AltStore で入れる（おすすめ・他の人向け）
 
-1. このリポジトリの **Actions** タブを開く
-2. 一番上の緑色（成功）の実行をクリック
-3. 下部の **Artifacts** にある `TabSessionSaver-ipa` をダウンロード
-4. zip を展開して `TabSessionSaver.ipa` を取り出す
+AltStore に「ソース」を登録すると、更新の通知と自動の再署名（7日ごと）が使えます。
 
-Artifacts の保存期間は 14 日間です。消えた場合は、Actions の「Build iOS app」から **Run workflow** で作り直せます。
+1. パソコンに [AltServer](https://altstore.io) を入れ、iPhone に AltStore をインストールする（AltStore の公式手順に従う）
+2. iPhone の AltStore を開き、**Sources** タブの **+** をタップ
+3. 次のURLを入力して追加する
 
-## 2. iPhone にインストールする（iMazing の例）
+```
+https://raw.githubusercontent.com/BitaqQ/TabSessionSaver/main/altstore/source.json
+```
+
+4. 「BSTSタブ保存」を選び **FREE** をタップしてインストール
+5. 以降は、手順 3「Safari で拡張機能を有効にする」へ進む
+
+- 無料の Apple ID では、AltStore 経由で同時に入れられるアプリは3つまで、署名は7日で切れます。AltServer を入れたパソコンと同じ Wi-Fi につないでおくと、自動で更新されます。
+- 新しい版が出ると、AltStore の My Apps に更新が表示されます。
+
+## 方法B: .ipa を手動でインストールする（Sideloadly など）
+
+### B-1. アプリ（.ipa）を入手する
+
+1. このリポジトリの **Releases** を開く
+2. 最新のリリースから `BSTS-v1.0.○.ipa` をダウンロードする
+
+### B-2. iPhone にインストールする（Sideloadly を使う）
 
 1. iPhone を USB で PC につなぎ、「このコンピュータを信頼」を選ぶ
-2. iMazing で iPhone を選び、**アプリ** から `TabSessionSaver.ipa` をインストール
-3. 求められたら Apple ID でサインイン（2 ファクタ認証のコードも入力）
+2. [Sideloadly](https://sideloadly.io) を開き、Settings の Signing Mode を **Apple ID Sideload** にする
+3. ダウンロードした `.ipa` を Sideloadly にドラッグし、Apple ID を入力して **Start**（2 ファクタ認証のコードも入力）
 4. iPhone で **設定 > 一般 > VPNとデバイス管理** を開き、自分の Apple ID の開発元を「信頼」する（表示された場合）
 
 ## 3. Safari で拡張機能を有効にする
